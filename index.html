@@ -27,6 +27,9 @@
     a { color: inherit; text-decoration: none; }
     button { font: inherit; }
     .progress { position: fixed; inset: 0 auto auto 0; height: 2px; width: 0; background: var(--ink); z-index: 1001; }
+    .skip-link { position: absolute; left: 16px; top: -60px; z-index: 1100; padding: 12px 16px; background: var(--ink); color: #fff; border-radius: 4px; }
+    .skip-link:focus { top: 12px; }
+    a:focus-visible, button:focus-visible { outline: 3px solid #6c6c61; outline-offset: 4px; }
     .nav-wrap { position: sticky; top: 0; z-index: 1000; background: rgba(248,248,246,.88); backdrop-filter: blur(16px); border-bottom: 1px solid rgba(231,231,226,.8); }
     nav { max-width: var(--max); margin: auto; min-height: 76px; padding: 0 28px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
     .brand { font-weight: 700; font-size: 18px; letter-spacing: -.08em; }
@@ -130,7 +133,8 @@
   </style>
 </head>
 <body>
-  <div class="progress" id="progress"></div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <div class="nav-wrap">
     <nav aria-label="Navegación principal">
       <a class="brand" href="#inicio">ALEXIS<span>.</span></a>
@@ -139,6 +143,7 @@
         <a href="#sobre-mi">SOBRE MÍ</a>
         <a href="#esencia">MI ESENCIA</a>
         <a href="#gustos">MIS GUSTOS</a>
+        <a href="#metas">METAS</a>
         <a href="#personas">PERSONAS</a>
         <a href="#galeria">GALERÍA</a>
         <a href="#futuro">FUTURO</a>
@@ -146,10 +151,10 @@
     </nav>
   </div>
 
-  <main>
+  <main id="contenido" tabindex="-1">
     <header class="container hero" id="inicio">
       <div class="hero-mark" aria-hidden="true">A.</div>
-      <div class="eyebrow">15 años · estudiante del IPN · 2026</div>
+      <div class="eyebrow">Estudiante · aprendiendo y creando · 2026</div>
       <h1>ALEXIS<span style="color:#b8b8b0">.</span></h1>
       <div class="hero-bottom">
         <p class="hero-copy"><strong>“Intentando ser mejor que antes, no mejor que nadie”.</strong> Este es mi espacio, donde comparto quién soy, lo que me inspira y lo que estoy construyendo.</p>
@@ -161,10 +166,10 @@
       <div class="container">
         <div class="section-head reveal">
           <div><div class="section-index">01 / SOBRE MÍ</div><h2>Detrás del<br>nombre.</h2></div>
-          <p class="section-intro">Tengo 15 años y estudio en el CECyT 12 del Instituto Politécnico Nacional. Este espacio reúne mis intereses, ideas y metas.</p>
+          <p class="section-intro">Soy estudiante y este espacio reúne mis intereses, ideas y metas.</p>
         </div>
         <div class="about-grid reveal">
-          <p class="about-statement">Soy estudiante del <em>Politécnico, CECyT 12.</em> Me gusta crear proyectos, la programación, aprender cosas nuevas y superarme.</p>
+          <p class="about-statement">Me gusta crear proyectos, explorar la tecnología, aprender cosas nuevas y superarme.</p>
           <div class="about-details">
             <p>Me interesa la tecnología y disfruto convertir ideas en proyectos. Quiero seguir aprendiendo, desarrollar mis habilidades y construir cosas de las que pueda sentirme orgulloso.</p>
             <p>Me considero una persona reservada, leal y perseverante. Mi frase favorita es: <strong>“Todo pasa por algo”.</strong></p>
@@ -205,6 +210,20 @@
       </div>
     </section>
 
+
+    <section id="metas">
+      <div class="container">
+        <div class="section-head reveal">
+          <div><div class="section-index">04 / MIS METAS</div><h2>Lo que quiero<br>alcanzar.</h2></div>
+          <p class="section-intro">Cada meta es un paso para seguir aprendiendo, creciendo y acercándome al futuro que imagino.</p>
+        </div>
+        <div class="cards">
+          <article class="card reveal"><div class="card-number">01 — CIBERSEGURIDAD</div><div><h3>Aprender más</h3><p>Quiero aprender más sobre ciberseguridad y hacking ético, practicando en entornos seguros y autorizados.</p></div><div class="card-arrow">↗</div></article>
+          <article class="card reveal"><div class="card-number">02 — ESCUELA</div><div><h3>Seguir mejorando</h3><p>Me gustaría mejorar notablemente en la escuela, aprender cada vez más y dar lo mejor de mí.</p></div><div class="card-arrow">↗</div></article>
+          <article class="card reveal"><div class="card-number">03 — FUTURO</div><div><h3>Estudiar en ESCOM</h3><p>En el futuro espero ingresar a la Escuela Superior de Cómputo (ESCOM) del IPN.</p></div><div class="card-arrow">↗</div></article>
+        </div>
+      </div>
+    </section>
     <section id="personas">
       <div class="container">
         <div class="section-head reveal">
@@ -267,10 +286,17 @@
       const isOpen = navLinks.classList.toggle('open');
       menuBtn.setAttribute('aria-expanded', String(isOpen));
     });
-    navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', () => {
+    const closeMenu = () => {
       navLinks.classList.remove('open');
       menuBtn.setAttribute('aria-expanded', 'false');
-    }));
+    };
+    navLinks.querySelectorAll('a').forEach(link => link.addEventListener('click', closeMenu));
+    document.addEventListener('keydown', event => {
+      if (event.key === 'Escape' && navLinks.classList.contains('open')) {
+        closeMenu();
+        menuBtn.focus();
+      }
+    });
 
     const progress = document.getElementById('progress');
     window.addEventListener('scroll', () => {
@@ -278,6 +304,7 @@
       progress.style.width = (scrollable > 0 ? window.scrollY / scrollable * 100 : 0) + '%';
     }, { passive: true });
 
+    if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       entries.forEach(entry => {
         if (entry.isIntersecting) {
@@ -287,6 +314,9 @@
       });
     }, { threshold: 0.12 });
     document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    } else {
+      document.querySelectorAll('.reveal').forEach(el => el.classList.add('visible'));
+    }
   </script>
 </body>
 </html>
